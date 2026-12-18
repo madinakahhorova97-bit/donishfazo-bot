@@ -219,11 +219,12 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("🧮 Ҷадвали зарб (расм)", callback_data="jadval_rasm")],
             [InlineKeyboardButton("⬅️ Ба маводҳо", callback_data="extra")],
         ]
-        await query.edit_message_text("📊 Ҷадвалҳо:\n\nҶадвали зарбро бо расм дидан мехоҳӣ? 👇", reply_markup=InlineKeyboardMarkup(keyboard))   
+        await query.edit_message_text("📊 Ҷадвалҳо:\n\nҶадвали зарбро бо расм дидан мехоҳӣ? 👇", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "jadval_rasm":
         keyboard = [[InlineKeyboardButton("⬅️ Ба ҷадвалҳо", callback_data="tables")]]
-    photo_url = "https://raw.githubusercontent.com/madinakahhorova97-bit/donishfazo-bot/main/IMG-20261219-WA0444.jpg"
-    await query.message.reply_photo(photo=photo_url, caption="🧮 ҶАДВАЛИ ЗАРБ\n\nАз 2 то 9 - бо нишони Донишфазо! ❤️", reply_markup=InlineKeyboardMarkup(keyboard))
+        photo_url = "https://raw.githubusercontent.com/madinakahhorova97-bit/donishfazo-bot/main/IMG-20261219-WA0444.jpg"
+        await query.message.reply_photo(photo=photo_url, caption="🧮 ҶАДВАЛИ ЗАРБ", reply_markup=InlineKeyboardMarkup(keyboard))
+         
     elif data == "exercises":
         await query.edit_message_text("✍️ Машқҳои иловагӣ ба наздикӣ илова мешаванд!")
     elif data == "help":
