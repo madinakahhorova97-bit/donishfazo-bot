@@ -182,4 +182,95 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data == "test_wrong":
         keyboard = [[InlineKeyboardButton("🔄 Боз кӯшиш кун", callback_data="tests")],
                     [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
-        await query
+        await query.edit_message_text("😅 Не, хато! Боз кӯшиш кун!", reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data == "formulas":
+        keyboard = [
+            [InlineKeyboardButton("📐 Масоҳат (10)", callback_data="f_area")],
+            [InlineKeyboardButton("📏 Периметр (10)", callback_data="f_perim")],
+            [InlineKeyboardButton("🧊 Ҳаҷм (10)", callback_data="f_volume")],
+            [InlineKeyboardButton("➕ Амалҳо (10)", callback_data="f_actions")],
+            [InlineKeyboardButton("🍕 Касрҳо (10)", callback_data="f_fraction")],
+            [InlineKeyboardButton("🔢 Фоиз (10)", callback_data="f_percent")],
+            [InlineKeyboardButton("⚡ Суръат (10)", callback_data="f_speed")],
+            [InlineKeyboardButton("📊 Миёна (10)", callback_data="f_average")],
+            [InlineKeyboardButton("🔺 Секунҷа (10)", callback_data="f_triangle")],
+            [InlineKeyboardButton("⭐ Дигар (10)", callback_data="f_other")],
+            [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")],
+        ]
+        await query.edit_message_text("🧮 100 ФОРМУЛА - Якеро интихоб кун:", reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data.startswith("f_"):
+        key = data[2:]
+        names = {"area":"📐 Масоҳат", "perim":"📏 Периметр", "volume":"🧊 Ҳаҷм", "actions":"➕ Амалҳо", "fraction":"🍕 Касрҳо", "percent":"🔢 Фоиз", "speed":"⚡ Суръат", "average":"📊 Миёна", "triangle":"🔺 Секунҷа", "other":"⭐ Дигар"}
+        text = f"{names.get(key,'Формулаҳо')}:\n\n" + "\n".join(FORMULAS.get(key, []))
+        keyboard = [[InlineKeyboardButton("⬅️ Ба 100 формула", callback_data="formulas")]]
+        await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data == "extra":
+        keyboard = [
+            [InlineKeyboardButton("📖 Китобҳо", callback_data="books")],
+            [InlineKeyboardButton("📊 Ҷадвалҳо", callback_data="tables")],
+            [InlineKeyboardButton("✍️ Машқҳои иловагӣ", callback_data="exercises")],
+            [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")],
+        ]
+        await query.edit_message_text("📁 Маводҳои иловагӣ - Якеро интихоб кун:", reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data == "books":
+        await query.edit_message_text("📖 Китобҳо ба наздикӣ илова мешаванд!")
+    elif data == "tables":
+        await query.edit_message_text("📊 Ҷадвалҳо:\n\n🔢 Ҷадвали зарб\n1·1=1, 2·2=4, 3·3=9, 4·4=16, 5·5=25")
+    elif data == "exercises":
+        await query.edit_message_text("✍️ Машқҳои иловагӣ ба наздикӣ илова мешаванд!")
+    elif data == "help":
+        keyboard = [
+            [InlineKeyboardButton("✍️ Ба муаллима навиштан", url="https://t.me/mad1na_qahhorova")],
+            [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")],
+        ]
+        await query.edit_message_text("🆘 Ёрдам:\n\n📚 Дарсҳо - мавзӯъҳоро хондан\n🎥 Видеодарсҳо - видео тамошо кардан\n📝 Тестҳо - худро санҷидан\n🧮 Формулаҳо - 100 формулаи муҳим\n📁 Маводҳои иловагӣ - китоб ва машқҳо\n❓ Саволҳои иловагӣ (AI) - савол диҳӣ, ҷавоб мегирӣ!\n\nАгар саволатон монд, ба муаллима нависед! 👇", reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data == "grade_5":
+        keyboard = [
+            [InlineKeyboardButton("1. Ададҳои натуралӣ", callback_data="lesson_5_1")],
+            [InlineKeyboardButton("2. Ҷамъ ва тарҳи ададҳои натуралӣ", callback_data="lesson_5_2")],
+            [InlineKeyboardButton("3. Зарб ва тақсими ададҳои натуралӣ", callback_data="lesson_5_3")],
+            [InlineKeyboardButton("4. Касрҳо", callback_data="lesson_5_4")],
+            [InlineKeyboardButton("5. Ададҳои даҳӣ", callback_data="lesson_5_5")],
+            [InlineKeyboardButton("6. Масоҳат ва ҳаҷм", callback_data="lesson_5_6")],
+            [InlineKeyboardButton("⬅️ Ба синфҳо", callback_data="lessons")],
+        ]
+        await query.edit_message_text("📚 Синфи 5 - Мавзуъро интихоб кун:", reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data == "lesson_5_1":
+        new_points = add_points(uid, 5)
+        await query.edit_message_text(f"📚 Дарси 1: Ададҳои натуралӣ\n\nАдадҳои натуралӣ - ададҳое ҳастанд, ки барои ҳисоб кардан истифода мешаванд:\n1, 2, 3, 4, 5, 6, 7, 8, 9, 10...\n\nМисол: 3 себ 🍎🍎🍎, 5 китоб 📚\n\n⭐ +5 балл! Балли ту: {new_points}")
+    elif data.startswith("grade_"):
+        grade = data.split("_")[1]
+        new_points = add_points(uid, 5)
+        await query.edit_message_text(f"📚 Синфи {grade} - Дарсҳо ба наздикӣ илова мешаванд!\n\n⭐ +5 балл барои дарс хондан! Балли ту: {new_points}")
+    elif data.startswith("video_"):
+        grade = data.split("_")[1]
+        await query.edit_message_text(f"🎥 Синфи {grade} - Видеодарсҳо ба наздикӣ илова мешаванд!")
+
+class KeepAliveHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot is alive!")
+    def do_HEAD(self):
+        self.send_response(200)
+        self.end_headers()
+    def log_message(self, format, *args):
+        pass
+
+def main():
+    load_users()
+    token = os.environ.get("BOT_TOKEN")
+    app = Application.builder().token(token).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("stats", stats))
+    app.add_handler(CommandHandler("hisob", hisob))
+    app.add_handler(CommandHandler("count", hisob))
+    app.add_handler(CallbackQueryHandler(button_handler))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(("0.0.0.0", port), KeepAliveHandler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    app.run_polling()
+
+if __name__ == "__main__":
+    main()
