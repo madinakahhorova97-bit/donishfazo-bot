@@ -10,9 +10,10 @@ from telegram.ext import Application, CommandHandler, CallbackQueryHandler, Mess
 USERS_FILE = "users.json"
 users = set()
 users_names = {}
+users_points = {}
 
 def load_users():
-    global users, users_names
+    global users, users_names, users_points
     if os.path.exists(USERS_FILE):
         try:
             with open(USERS_FILE, "r", encoding="utf-8") as f:
@@ -20,11 +21,12 @@ def load_users():
                 for u in data:
                     users.add(u["id"])
                     users_names[u["id"]] = u["name"]
+                    users_points[u["id"]] = u.get("points", 0)
         except:
             pass
 
 def save_users():
-    data = [{"id": uid, "name": users_names.get(uid, "")} for uid in users]
+    data = [{"id": uid, "name": users_names.get(uid, ""), "points": users_points.get(uid, 0)} for uid in users]
     with open(USERS_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
@@ -34,6 +36,8 @@ def main_menu():
          InlineKeyboardButton("🎥 Видеодарсҳо", callback_data="videos")],
         [InlineKeyboardButton("📝 Тестҳо", callback_data="tests"),
          InlineKeyboardButton("🧮 Формулаҳо", callback_data="formulas")],
+        [InlineKeyboardButton("🏆 Рейтинг", callback_data="rating"),
+         InlineKeyboardButton("💬 Чати хонандагон", callback_data="chat")],
         [InlineKeyboardButton("📁 Маводҳои иловагӣ", callback_data="extra"),
          InlineKeyboardButton("🆘 Ёрдам", callback_data="help")],
         [InlineKeyboardButton("❓ Саволҳои иловагӣ (AI)", callback_data="ai_info")],
@@ -56,9 +60,11 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     is_new = user.id not in users
     users.add(user.id)
     users_names[user.id] = user.first_name
+    if user.id not in users_points:
+        users_points[user.id] = 0
     if is_new:
         save_users()
-    await update.message.reply_text("Салом! Хуш омадӣ ба Донишфазо! 🎉\n\nМан ёрдамчии ту дар математика ҳастам.")
+    await update.message.reply_text("Салом! Хуш омадӣ ба Донишфазо! 🎉\n\nМан ёрдамчии ту дар математика ҳастам.\nДонишфазо — аввалин бот барои математикҳои тоҷик! 🇹🇯")
     await update.message.reply_text("👇 Меню - Якеро интихоб кун:", reply_markup=InlineKeyboardMarkup(main_menu()))
 
 async def stats(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -82,6 +88,26 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     data = query.data
     if data == "back_menu":
         await query.edit_message_text("👇 Меню - Якеро интихоб кун:", reply_markup=InlineKeyboardMarkup(main_menu()))
+    elif data == "rating":
+        sorted_users = sorted(users_points.items(), key=lambda x: x[1], reverse=True)
+        text = "🏆 РЕЙТИНГ - Беҳтаринҳо!\n\n"
+        medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"]
+        for i, (uid, points) in enumerate(sorted_users[:10]):
+            name = users_names.get(uid, "Хонанда")
+            medal = medals[i] if i < len(medals) else f"{i+1}."
+            text += f"{medal} {name} — {points} балл\n"
+        if not sorted_users:
+            text += "Ҳанӯз касе балл нагирифтааст. Аввалин шав! 💪"
+        my_points = users_points.get(query.from_user.id, 0)
+        text += f"\n⭐ Балли ту: {my_points}"
+        keyboard = [[InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
+        await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data == "chat":
+        keyboard = [
+            [InlineKeyboardButton("💬 Ворид шудан ба Чат", url="https://t.me/donishfazo_chat")],
+            [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")],
+        ]
+        await query.edit_message_text("💬 Чати хонандагон\n\nДар ин ҷо хонандагон:\n✅ Савол медиҳанд\n✅ Якҷоя масъала ҳал мекунанд\n✅ Натиҷаҳояшонро мефиристанд\n\nБа чат ҳамроҳ шав! 👇", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "ai_info":
         keyboard = [[InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
         await query.edit_message_text("❓ Саволҳои иловагӣ (AI)\n\nҲар саволеро, ки дораӣ - дар ин ҷо навишта равон кун! ✍️\n\nМасалан:\n• 2 + 2 чанд мешавад?\n• Теоремаи Пифагор чист?\n• Масоҳати секунҷаро чӣ хел ёбем?\n\nМан ҳозир ҷавоб медиҳам! 🤖", reply_markup=InlineKeyboardMarkup(keyboard))
@@ -96,8 +122,23 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
         await query.edit_message_text("🎥 Видеодарсҳо - Синфро интихоб кун:", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "tests":
-        keyboard = [[InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
-        await query.edit_message_text("📝 Тестҳо ба наздикӣ илова мешаванд! 💪", reply_markup=InlineKeyboardMarkup(keyboard))
+        keyboard = [
+            [InlineKeyboardButton("✅ 2 + 2 = 4", callback_data="test_correct"),
+             InlineKeyboardButton("❌ 2 + 2 = 5", callback_data="test_wrong")],
+            [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]
+        ]
+        await query.edit_message_text("📝 Тест - Саволи 1:\n\n2 + 2 = ?\n\nҶавоби дуруст +10 балл медиҳад! 🏆", reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data == "test_correct":
+        uid = query.from_user.id
+        users_points[uid] = users_points.get(uid, 0) + 10
+        save_users()
+        keyboard = [[InlineKeyboardButton("🏆 Рейтингро дидан", callback_data="rating")],
+                    [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
+        await query.edit_message_text(f"🎉 Офарин! Дуруст!\n\n+10 балл! Балли ту: {users_points[uid]}", reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data == "test_wrong":
+        keyboard = [[InlineKeyboardButton("🔄 Боз кӯшиш кун", callback_data="tests")],
+                    [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
+        await query.edit_message_text("😅 Не, хато! Боз кӯшиш кун!", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "formulas":
         keyboard = [[InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
         await query.edit_message_text("🧮 Формулаҳо:\n\n📐 Масоҳати росткунҷа: S = a * b\n📐 Масоҳати секунҷа: S = (a * h) / 2\n📐 Теоремаи Пифагор: a² + b² = c²", reply_markup=InlineKeyboardMarkup(keyboard))
