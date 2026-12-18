@@ -3,6 +3,7 @@ import os
 import json
 import threading
 import urllib.request
+from datetime import date
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, MessageHandler, filters, ContextTypes
@@ -11,9 +12,10 @@ USERS_FILE = "users.json"
 users = set()
 users_names = {}
 users_points = {}
+users_last_daily = {}
 
 def load_users():
-    global users, users_names, users_points
+    global users, users_names, users_points, users_last_daily
     if os.path.exists(USERS_FILE):
         try:
             with open(USERS_FILE, "r", encoding="utf-8") as f:
@@ -22,13 +24,19 @@ def load_users():
                     users.add(u["id"])
                     users_names[u["id"]] = u["name"]
                     users_points[u["id"]] = u.get("points", 0)
+                    users_last_daily[u["id"]] = u.get("last_daily", "")
         except:
             pass
 
 def save_users():
-    data = [{"id": uid, "name": users_names.get(uid, ""), "points": users_points.get(uid, 0)} for uid in users]
+    data = [{"id": uid, "name": users_names.get(uid, ""), "points": users_points.get(uid, 0), "last_daily": users_last_daily.get(uid, "")} for uid in users]
     with open(USERS_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+
+def add_points(uid, points):
+    users_points[uid] = users_points.get(uid, 0) + points
+    save_users()
+    return users_points[uid]
 
 def main_menu():
     return [
@@ -62,9 +70,18 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     users_names[user.id] = user.first_name
     if user.id not in users_points:
         users_points[user.id] = 0
+    # Бонус барои ҳар рӯз - +5 балл
+    today = str(date.today())
+    daily_msg = ""
+    if users_last_daily.get(user.id) != today:
+        users_last_daily[user.id] = today
+        new_points = add_points(user.id, 5)
+        daily_msg = f"\n\n🎁 Бонуси рӯзона: +5 балл! Балли ту: {new_points} ⭐"
     if is_new:
         save_users()
-    await update.message.reply_text("Салом! Хуш омадӣ ба Донишфазо! 🎉\n\nМан ёрдамчии ту дар математика ҳастам.\nДонишфазо — аввалин бот барои математикҳои тоҷик! 🇹🇯")
+    else:
+        save_users()
+    await update.message.reply_text(f"Салом! Хуш омадӣ ба Донишфазо! 🎉\n\nМан ёрдамчии ту дар математика ҳастам.\nДонишфазо — аввалин бот барои математикҳои тоҷик! 🇹🇯{daily_msg}")
     await update.message.reply_text("👇 Меню - Якеро интихоб кун:", reply_markup=InlineKeyboardMarkup(main_menu()))
 
 async def stats(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -80,26 +97,30 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     question = update.message.text
     await update.message.reply_text("Фикр мекунам... 🤔")
     answer = ask_gemini(question)
+    # +2 балл барои савол ба AI
+    new_points = add_points(update.message.from_user.id, 2)
     await update.message.reply_text(answer)
+    await update.message.reply_text(f"⭐ +2 балл барои савол! Балли ту: {new_points}")
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     data = query.data
+    uid = query.from_user.id
     if data == "back_menu":
         await query.edit_message_text("👇 Меню - Якеро интихоб кун:", reply_markup=InlineKeyboardMarkup(main_menu()))
     elif data == "rating":
         sorted_users = sorted(users_points.items(), key=lambda x: x[1], reverse=True)
         text = "🏆 РЕЙТИНГ - Беҳтаринҳо!\n\n"
         medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"]
-        for i, (uid, points) in enumerate(sorted_users[:10]):
-            name = users_names.get(uid, "Хонанда")
+        for i, (uid2, points) in enumerate(sorted_users[:10]):
+            name = users_names.get(uid2, "Хонанда")
             medal = medals[i] if i < len(medals) else f"{i+1}."
             text += f"{medal} {name} — {points} балл\n"
         if not sorted_users:
             text += "Ҳанӯз касе балл нагирифтааст. Аввалин шав! 💪"
-        my_points = users_points.get(query.from_user.id, 0)
-        text += f"\n⭐ Балли ту: {my_points}"
+        my_points = users_points.get(uid, 0)
+        text += f"\n⭐ Балли ту: {my_points}\n\n💡 Чӣ хел балл гирем?\n📝 Тест = +10\n📚 Дарс = +5\n❓ Савол ба AI = +2\n🎁 Ҳар рӯз = +5"
         keyboard = [[InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
         await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "chat":
@@ -110,7 +131,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await query.edit_message_text("💬 Чати хонандагон\n\nДар ин ҷо хонандагон:\n✅ Савол медиҳанд\n✅ Якҷоя масъала ҳал мекунанд\n✅ Натиҷаҳояшонро мефиристанд\n\nБа чат ҳамроҳ шав! 👇", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "ai_info":
         keyboard = [[InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
-        await query.edit_message_text("❓ Саволҳои иловагӣ (AI)\n\nҲар саволеро, ки дораӣ - дар ин ҷо навишта равон кун! ✍️\n\nМасалан:\n• 2 + 2 чанд мешавад?\n• Теоремаи Пифагор чист?\n• Масоҳати секунҷаро чӣ хел ёбем?\n\nМан ҳозир ҷавоб медиҳам! 🤖", reply_markup=InlineKeyboardMarkup(keyboard))
+        await query.edit_message_text("❓ Саволҳои иловагӣ (AI)\n\nҲар саволеро, ки дораӣ - дар ин ҷо навишта равон кун! ✍️\n\nМасалан:\n• 2 + 2 чанд мешавад?\n• Теоремаи Пифагор чист?\n• Масоҳати секунҷаро чӣ хел ёбем?\n\nМан ҳозир ҷавоб медиҳам! 🤖\nҲар савол +2 балл! ⭐", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "lessons":
         keyboard = [[InlineKeyboardButton(f"Синфи {i}", callback_data=f"grade_{i}") for i in range(5, 8)],
                     [InlineKeyboardButton(f"Синфи {i}", callback_data=f"grade_{i}") for i in range(8, 12)],
@@ -129,12 +150,10 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         ]
         await query.edit_message_text("📝 Тест - Саволи 1:\n\n2 + 2 = ?\n\nҶавоби дуруст +10 балл медиҳад! 🏆", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "test_correct":
-        uid = query.from_user.id
-        users_points[uid] = users_points.get(uid, 0) + 10
-        save_users()
+        new_points = add_points(uid, 10)
         keyboard = [[InlineKeyboardButton("🏆 Рейтингро дидан", callback_data="rating")],
                     [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
-        await query.edit_message_text(f"🎉 Офарин! Дуруст!\n\n+10 балл! Балли ту: {users_points[uid]}", reply_markup=InlineKeyboardMarkup(keyboard))
+        await query.edit_message_text(f"🎉 Офарин! Дуруст!\n\n+10 балл! Балли ту: {new_points}", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "test_wrong":
         keyboard = [[InlineKeyboardButton("🔄 Боз кӯшиш кун", callback_data="tests")],
                     [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
@@ -164,10 +183,22 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await query.edit_message_text("🆘 Ёрдам:\n\n📚 Дарсҳо - мавзӯъҳоро хондан\n🎥 Видеодарсҳо - видео тамошо кардан\n📝 Тестҳо - худро санҷидан\n🧮 Формулаҳо - формулаҳои муҳим\n📁 Маводҳои иловагӣ - китоб ва машқҳо\n❓ Саволҳои иловагӣ (AI) - савол диҳӣ, ҷавоб мегирӣ!\n\nАгар саволатон монд, ба муаллима нависед! 👇", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data.startswith("grade_"):
         grade = data.split("_")[1]
-        await query.edit_message_text(f"📚 Синфи {grade} - Дарсҳо ба наздикӣ илова мешаванд!")
+        new_points = add_points(uid, 5)
+        await query.edit_message_text(f"📚 Синфи {grade} - Дарсҳо ба наздикӣ илова мешаванд!\n\n⭐ +5 балл барои дарс хондан! Балли ту: {new_points}")
     elif data.startswith("video_"):
         grade = data.split("_")[1]
         await query.edit_message_text(f"🎥 Синфи {grade} - Видеодарсҳо ба наздикӣ илова мешаванд!")
+
+class KeepAliveHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot is alive!")
+    def do_HEAD(self):
+        self.send_response(200)
+        self.end_headers()
+    def log_message(self, format, *args):
+        pass
 
 def main():
     load_users()
@@ -180,7 +211,7 @@ def main():
     app.add_handler(CallbackQueryHandler(button_handler))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
     port = int(os.environ.get("PORT", 10000))
-    server = HTTPServer(("0.0.0.0", port), BaseHTTPRequestHandler)
+    server = HTTPServer(("0.0.0.0", port), KeepAliveHandler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     app.run_polling()
 
