@@ -65,6 +65,7 @@ def main_menu():
     ]
 
 def ask_gemini(question):
+    # 1. Аввал калькулятор - мисли пештара 🧮
     try:
         q = question.strip().replace(" ", "").replace("чандмешавад?", "").replace("?", "")
         if q.replace("+","").replace("-","").replace("*","").replace("·","").replace("/","").replace(".","").isdigit() and len(q) > 0:
@@ -72,14 +73,43 @@ def ask_gemini(question):
             return f"{question} = {result} ✅\n\nМан инро худам ҳисоб кардам! 🧮"
     except:
         pass
+
+    # Промпти қатъӣ - барои ҳар ду як хел! 🇹🇯
+    prompt = f"""
+Ту муаллими математикаи тоҷик ҳастӣ, номат Донишфазо.
+ҚОИДАҲОИ ҚАТЪӢ:
+1. ФАҚАТ бо забони ТОҶИКӢ ҷавоб деҳ! Русӣ ва англисӣ манъ аст!
+2. Кӯтоҳ, содда, қадам ба қадам фаҳмон, мисли барои синфи 5.
+3. Барои зарб фақат · -ро истифода бар, на x.
+4. Барои дараҷа фақат ² ва ³ -ро истифода бар.
+5. Ҷумлаҳои пурра навиш, калимаҳоро пароканда накун!
+Савол: {question}
+"""
+
+    # 2. Аввал GROQ - тезтар аст ⚡
+    try:
+        from groq import Groq
+        groq_key = os.environ.get("GROQ_API_KEY")
+        if groq_key:
+            client = Groq(api_key=groq_key)
+            res = client.chat.completions.create(
+                model="llama-3.3-70b-versatile",  # Модели нави Groq ✅
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.2,
+                max_tokens=800
+            )
+            return res.choices[0].message.content
+    except Exception as e:
+        print(f"Groq хато: {e}")
+
+    # 3. Агар Groq набуд - GEMINI 🤖
     try:
         import google.generativeai as genai
-        api_key = os.environ.get("GEMINI_API_KEY")
-        if not api_key:
+        gemini_key = os.environ.get("GEMINI_API_KEY")
+        if not gemini_key:
             return "ERROR_NO_KEY"
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel("gemini-1.5-flash")
-        prompt = f"Ту муаллими меҳрубон ва донои тоҷик ҳастӣ. Фақат бо забони тоҷикии содда, тоза ва дуруст ҷавоб деҳ. Барои зарб аломати · -ро истифода бар, на x. Барои дараҷа ² ва ³ -ро истифода бар. Савол: {question}"
+        genai.configure(api_key=gemini_key)
+        model = genai.GenerativeModel("gemini-2.0-flash")  # Модели нави Gemini ✅
         resp = model.generate_content(prompt)
         return resp.text
     except Exception as e:
