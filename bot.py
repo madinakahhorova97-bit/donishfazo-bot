@@ -198,24 +198,24 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
         await query.edit_message_text("🎥 Видеодарсҳо - Синфро интихоб кун:", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "tests":
-    keyboard = [
-        [InlineKeyboardButton("5️⃣ Синфи 5", callback_data="test_class_5"),
-         InlineKeyboardButton("6️⃣ Синфи 6", callback_data="test_class_6")],
-        [InlineKeyboardButton("7️⃣ Синфи 7", callback_data="test_class_7"),
-         InlineKeyboardButton("8️⃣ Синфи 8", callback_data="test_class_8")],
-        [InlineKeyboardButton("9️⃣ Синфи 9", callback_data="test_class_9"),
-         InlineKeyboardButton("🔟 Синфи 10", callback_data="test_class_10")],
-        [InlineKeyboardButton("1️⃣1️⃣ Синфи 11", callback_data="test_class_11")],
-        [InlineKeyboardButton("⬅️ Ба Худро бисанҷ", callback_data="check_self")],
-    ]
+        keyboard = [
+            [InlineKeyboardButton("5️⃣ Синфи 5", callback_data="test_class_5"),
+             InlineKeyboardButton("6️⃣ Синфи 6", callback_data="test_class_6")],
+            [InlineKeyboardButton("7️⃣ Синфи 7", callback_data="test_class_7"),
+             InlineKeyboardButton("8️⃣ Синфи 8", callback_data="test_class_8")],
+            [InlineKeyboardButton("9️⃣ Синфи 9", callback_data="test_class_9"),
+             InlineKeyboardButton("🔟 Синфи 10", callback_data="test_class_10")],
+            [InlineKeyboardButton("1️⃣1️⃣ Синфи 11", callback_data="test_class_11")],
+            [InlineKeyboardButton("⬅️ Ба Худро бисанҷ", callback_data="check_self")],
+        ]
         await query.edit_message_text("📝 ТЕСТ\n\nСинфатро интихоб кун! 👇", reply_markup=InlineKeyboardMarkup(keyboard))
 
     elif data.startswith("test_class_"):
-    sinf = data.split("_")[-1]
-    keyboard = [
-        [InlineKeyboardButton("▶️ Оғоз кардан!", callback_data=f"start_test_{sinf}")],
-        [InlineKeyboardButton("⬅️ Ба синфҳо", callback_data="tests")],
-    ]
+        sinf = data.split("_")[-1]
+        keyboard = [
+            [InlineKeyboardButton("▶️ Оғоз кардан!", callback_data=f"start_test_{sinf}")],
+            [InlineKeyboardButton("⬅️ Ба синфҳо", callback_data="tests")],
+        ]
         await query.edit_message_text(f"📝 Тест - Синфи {sinf}\n\nТайёрӣ? 💪", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "formulas":
         keyboard = [
