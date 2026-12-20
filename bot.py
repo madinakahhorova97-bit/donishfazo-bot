@@ -251,6 +251,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data == "tables":
         keyboard = [
             [InlineKeyboardButton("🧮 Ҷадвали зарб (расм)", callback_data="jadval_rasm")],
+            [InlineKeyboardButton("📐 Теоремаи Пифагор (расм)", callback_data="table_pifagor")],
             [InlineKeyboardButton("⬅️ Ба маводҳо", callback_data="extra")],
         ]
         await query.edit_message_text("📊 Ҷадвалҳо:\n\nҶадвали зарбро бо расм дидан мехоҳӣ? 👇", reply_markup=InlineKeyboardMarkup(keyboard))
@@ -258,6 +259,12 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         keyboard = [[InlineKeyboardButton("⬅️ Ба ҷадвалҳо", callback_data="tables")]]
         photo_url = "https://raw.githubusercontent.com/madinakahhorova97-bit/donishfazo-bot/main/IMG-20261219-WA0444.jpg"
         await query.message.reply_photo(photo=photo_url, caption="🧮 ҶАДВАЛИ ЗАРБ", reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data == "table_pifagor":
+        await query.message.reply_photo(
+        photo=open("IMG-20261219-WA4801.jpg", "rb"),
+        caption="📐 Теоремаи Пифагор!\n\na² + b² = c² 💪",
+        reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Ба ҷадвалҳо", callback_data="tables")]])
+    )
          
     elif data == "exercises":
         await query.edit_message_text("✍️ Машқҳои иловагӣ ба наздикӣ илова мешаванд!")
