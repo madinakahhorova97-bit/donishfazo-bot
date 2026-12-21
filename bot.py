@@ -246,8 +246,34 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")],
         ]
         await query.edit_message_text("📁 Маводҳои иловагӣ - Якеро интихоб кун:", reply_markup=InlineKeyboardMarkup(keyboard))
-    elif data == "books":
-        await query.edit_message_text("📖 Китобҳо ба наздикӣ илова мешаванд!")
+        elif data == "books":
+        keyboard = [
+            [InlineKeyboardButton("5️⃣ Синфи 5", callback_data="book_5"),
+             InlineKeyboardButton("6️⃣ Синфи 6", callback_data="book_6")],
+            [InlineKeyboardButton("7️⃣ Синфи 7", callback_data="book_7"),
+             InlineKeyboardButton("8️⃣ Синфи 8", callback_data="book_8")],
+            [InlineKeyboardButton("9️⃣ Синфи 9", callback_data="book_9"),
+             InlineKeyboardButton("🔟 Синфи 10", callback_data="book_10")],
+            [InlineKeyboardButton("1️⃣1️⃣ Синфи 11", callback_data="book_11")],
+            [InlineKeyboardButton("⬅️ Ба маводҳо", callback_data="extra")],
+        ]
+        await query.edit_message_text("📖 КИТОБҲО\n\nСинфатро интихоб кун! 👇", reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data.startswith("book_"):
+        sinf = data.split("_")[1]
+        # Синфи 5,6 - фақат 1 китоб, дигарҳо - 2 китоб
+        if sinf in ["5", "6"]:
+            keyboard = [
+                [InlineKeyboardButton(f"📖 Китоби Синфи {sinf} - Кушо!", url="https://t.me/donishfazo_qm_baza")],
+                [InlineKeyboardButton("⬅️ Ба китобҳо", callback_data="books")],
+            ]
+            await query.edit_message_text(f"📖 Китоби Синфи {sinf}\n\n1️⃣ Каналро кушо\n2️⃣ Дар боло 🔍 -ро пахш кун\n3️⃣ Навис: #синф{sinf}\n\nКитоб мебарояд! 📚", reply_markup=InlineKeyboardMarkup(keyboard))
+        else:
+            keyboard = [
+                [InlineKeyboardButton(f"📗 Алгебра Синфи {sinf}", url="https://t.me/donishfazo_qm_baza")],
+                [InlineKeyboardButton(f"📐 Геометрия Синфи {sinf}", url="https://t.me/donishfazo_qm_baza")],
+                [InlineKeyboardButton("⬅️ Ба китобҳо", callback_data="books")],
+            ]
+            await query.edit_message_text(f"📖 Китобҳои Синфи {sinf}\n\nКадом лозим?\n\nДар канал кушода, дар 🔍 навис:\n• Алгебра: #синф{sinf} #алгебра\n• Геометрия: #синф{sinf} #геометрия", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "tables":
         keyboard = [
             [InlineKeyboardButton("🧮 Ҷадвали зарб (расм)", callback_data="jadval_rasm")],
