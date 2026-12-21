@@ -260,20 +260,12 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await query.edit_message_text("📖 КИТОБҲО\n\nСинфатро интихоб кун! 👇", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data.startswith("book_"):
         sinf = data.split("_")[1]
-        # Синфи 5,6 - фақат 1 китоб, дигарҳо - 2 китоб
-        if sinf in ["5", "6"]:
-            keyboard = [
-                [InlineKeyboardButton(f"📖 Китоби Синфи {sinf} - Кушо!", url="https://t.me/donishfazo_qm_baza")],
-                [InlineKeyboardButton("⬅️ Ба китобҳо", callback_data="books")],
-            ]
-            await query.edit_message_text(f"📖 Китоби Синфи {sinf}\n\n1️⃣ Каналро кушо\n2️⃣ Дар боло 🔍 -ро пахш кун\n3️⃣ Навис: #синф{sinf}\n\nКитоб мебарояд! 📚", reply_markup=InlineKeyboardMarkup(keyboard))
-        else:
-            keyboard = [
-                [InlineKeyboardButton(f"📗 Алгебра Синфи {sinf}", url="https://t.me/donishfazo_qm_baza")],
-                [InlineKeyboardButton(f"📐 Геометрия Синфи {sinf}", url="https://t.me/donishfazo_qm_baza")],
-                [InlineKeyboardButton("⬅️ Ба китобҳо", callback_data="books")],
-            ]
-            await query.edit_message_text(f"📖 Китобҳои Синфи {sinf}\n\nКадом лозим?\n\nДар канал кушода, дар 🔍 навис:\n• Алгебра: #синф{sinf} #алгебра\n• Геометрия: #синф{sinf} #геометрия", reply_markup=InlineKeyboardMarkup(keyboard))
+        links = {"5": {"Математика": 4}, "6": {"Математика": 6}, "7": {"Алгебра": 7, "Геометрия": 8}, "8": {"Алгебра": 9, "Геометрия": 11}, "9": {"Алгебра": 12, "Геометрия": 13}, "10": {"Алгебра": 14, "Геометрия": 15}, "11": {"Алгебра": 16, "Геометрия": 17}}
+        keyboard = []
+        for nom, mid in links.get(sinf, {}).items():
+            keyboard.append([InlineKeyboardButton(f"📖 {nom} Синфи {sinf} - Кушо!", url=f"https://t.me/donishfazo_qm_baza/{mid}")])
+        keyboard.append([InlineKeyboardButton("⬅️ Ба китобҳо", callback_data="books")])
+        await query.edit_message_text(f"📖 Китобҳои Синфи {sinf}\n\nТугмаро пахш кун - китоб мустақим мекушояд! 👇", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "tables":
         keyboard = [
             [InlineKeyboardButton("🧮 Ҷадвали зарб (расм)", callback_data="jadval_rasm")],
