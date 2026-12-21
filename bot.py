@@ -246,7 +246,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")],
         ]
         await query.edit_message_text("📁 Маводҳои иловагӣ - Якеро интихоб кун:", reply_markup=InlineKeyboardMarkup(keyboard))
-        elif data == "books":
+    elif data == "books":
         keyboard = [
             [InlineKeyboardButton("5️⃣ Синфи 5", callback_data="book_5"),
              InlineKeyboardButton("6️⃣ Синфи 6", callback_data="book_6")],
