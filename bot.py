@@ -378,3 +378,16 @@ def main():
     token = os.environ.get("BOT_TOKEN")
     app = Application.builder().token(token).build()
     app.add_handler
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("stats", stats))
+    app.add_handler(CommandHandler("hisob", hisob))
+    app.add_handler(CommandHandler("count", hisob))
+    app.add_handler(CallbackQueryHandler(button_handler))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(("0.0.0.0", port), KeepAliveHandler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    app.run_polling()
+
+if __name__ == "__main__":
+    main()
