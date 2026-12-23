@@ -145,7 +145,7 @@ def ask_gemini(question):
         if groq_key:
             client = Groq(api_key=groq_key)
             res = client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
+                model="openai/gpt-oss-20",
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.2,
                 max_tokens=800
