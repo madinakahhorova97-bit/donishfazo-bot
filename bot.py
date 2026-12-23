@@ -2,6 +2,7 @@ import urllib.parse
 import os
 import json
 import threading
+import time
 import urllib.request
 from datetime import date
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -13,6 +14,21 @@ users = set()
 users_names = {}
 users_points = {}
 users_last_daily = {}
+
+# 👇 10 САВОЛИ ТУ - ИЛОВА ШУД!
+GAME_QUESTIONS = [
+    {"q": "(4⁰ + 4⁰ + 4⁰)⁵ · 3² / 9² = ?", "options": [9, 18, 27, 81], "ans": 27},
+    {"q": "(2⁰ + 2⁰)⁴ · 3² / 2² = ?", "options": [16, 36, 24, 48], "ans": 36},
+    {"q": "(5⁰ + 5⁰ + 5⁰)² · 2³ / 3² = ?", "options": [12, 8, 9, 6], "ans": 8},
+    {"q": "(3⁰ + 3⁰)⁵ · 5⁰ + 10 = ?", "options": [32, 22, 42, 52], "ans": 42},
+    {"q": "(6⁰ + 6⁰ + 6⁰ + 6⁰)³ / 8² · 2² = ?", "options": [4, 8, 16, 2], "ans": 4},
+    {"q": "(10⁰ + 10⁰)³ · 7² / 7² = ?", "options": [16, 8, 2, 4], "ans": 8},
+    {"q": "(2⁰ + 2⁰ + 2⁰ + 2⁰ + 2⁰)² · 3³ / 5² = ?", "options": [25, 9, 27, 81], "ans": 27},
+    {"q": "(8⁰)¹⁰ + 3⁰ · 5² = ?", "options": [25, 26, 27, 24], "ans": 26},
+    {"q": "(1⁰ + 2⁰ + 3⁰)⁴ / 3² · 3 = ?", "options": [9, 81, 27, 3], "ans": 27},
+    {"q": "(9⁰ + 9⁰)² · 10² / 2² = ?", "options": [50, 200, 100, 400], "ans": 100},
+]
+user_game = {}
 
 FORMULAS = {
     "area": ["1. Квадрат: S = a²","2. Росткунҷа: S = a · b","3. Секунҷа: S = (a · h) / 2","4. Параллелограмм: S = a · h","5. Ромб: S = (d1 · d2) / 2","6. Трапеция: S = (a+b) · h / 2","7. Доира: S = 3,14 · r²","8. Сектор: S = (3,14 · r² · α) / 360","9. Сатҳи куб: S = 6 · a²","10. Сатҳи параллелепипед: S = 2 · (a·b + b·c + a·c)"],
@@ -62,10 +78,10 @@ def main_menu():
         [InlineKeyboardButton("📁 Маводҳои иловагӣ", callback_data="extra"),
          InlineKeyboardButton("🆘 Ёрдам", callback_data="help")],
         [InlineKeyboardButton("❓ Саволҳои иловагӣ (AI)", callback_data="ai_info")],
+        [InlineKeyboardButton("🎮 БОЗИҲОИ МАТЕМАТИКӢ", callback_data="math_games")],
     ]
 
 def ask_gemini(question):
-    # 1. Аввал калькулятор - мисли пештара 🧮
     try:
         q = question.strip().replace(" ", "").replace("чандмешавад?", "").replace("?", "")
         if q.replace("+","").replace("-","").replace("*","").replace("·","").replace("/","").replace(".","").isdigit() and len(q) > 0:
@@ -73,8 +89,6 @@ def ask_gemini(question):
             return f"{question} = {result} ✅\n\nМан инро худам ҳисоб кардам! 🧮"
     except:
         pass
-
-    # Промпти қатъӣ - барои ҳар ду як хел! 🇹🇯
     prompt = f"""
 Ту муаллими математикаи тоҷик ҳастӣ, номат Донишфазо.
 ҚОИДАҲОИ ҚАТЪӢ:
@@ -85,15 +99,13 @@ def ask_gemini(question):
 5. Ҷумлаҳои пурра навиш, калимаҳоро пароканда накун!
 Савол: {question}
 """
-
-    # 2. Аввал GROQ - тезтар аст ⚡
     try:
         from groq import Groq
         groq_key = os.environ.get("GROQ_API_KEY")
         if groq_key:
             client = Groq(api_key=groq_key)
             res = client.chat.completions.create(
-                model="llama-3.3-70b-versatile",  # Модели нави Groq ✅
+                model="llama-3.3-70b-versatile",
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.2,
                 max_tokens=800
@@ -101,15 +113,13 @@ def ask_gemini(question):
             return res.choices[0].message.content
     except Exception as e:
         print(f"Groq хато: {e}")
-
-    # 3. Агар Groq набуд - GEMINI 🤖
     try:
         import google.generativeai as genai
         gemini_key = os.environ.get("GEMINI_API_KEY")
         if not gemini_key:
             return "ERROR_NO_KEY"
         genai.configure(api_key=gemini_key)
-        model = genai.GenerativeModel("gemini-2.0-flash")  # Модели нави Gemini ✅
+        model = genai.GenerativeModel("gemini-2.0-flash")
         resp = model.generate_content(prompt)
         return resp.text
     except Exception as e:
@@ -164,6 +174,47 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = query.from_user.id
     if data == "back_menu":
         await query.edit_message_text("👇 Меню - Якеро интихоб кун:", reply_markup=InlineKeyboardMarkup(main_menu()))
+    elif data == "math_games":
+        keyboard = [[InlineKeyboardButton("🧮 ҲИСОБ КУН", callback_data="game_hisob")],[InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
+        await query.edit_message_text("🎮 БОЗИҲОИ МАТЕМАТИКӢ\n\nЯк бозиро интихоб кун! 👇", reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data == "game_hisob":
+        user_game[uid] = {"score": 0, "q_num": 0}
+        q = GAME_QUESTIONS[0]
+        user_game[uid]["q_start"] = time.time()
+        keyboard = [[InlineKeyboardButton(str(o), callback_data=f"game_ans_{o}") for o in q["options"][:2]],[InlineKeyboardButton(str(o), callback_data=f"game_ans_{o}") for o in q["options"][2:]]]
+        await query.edit_message_text(f"🧮 ҲИСОБ КУН - Мисоли 1/10\n\n{q['q']}\n\n⚠️ ОГОҲӢ: Ба ҳар як мисол 60 сония вақт дода мешавад! ⏰\nШитоб кун! 💪", reply_markup=InlineKeyboardMarkup(keyboard))
+    elif data.startswith("game_ans_"):
+        game = user_game.get(uid)
+        if not game:
+            await query.edit_message_text("Бозиро аз нав оғоз кун! 👇", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🎮 Бозиҳо", callback_data="math_games")]]))
+            return
+        if time.time() - game["q_start"] > 60:
+            await query.edit_message_text("⏰ Вақт тамом шуд! 60 сония гузашт! 😢\n\nИн мисол ҳисоб нашуд.\n🔄 Боз кӯшиш кун!", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔄 Аз нав", callback_data="game_hisob")]]))
+            return
+        chosen = int(data.split("_")[-1])
+        current_q = GAME_QUESTIONS[game["q_num"]]
+        if chosen == current_q["ans"]:
+            game["score"] += 1
+        game["q_num"] += 1
+        if game["q_num"] >= 10:
+            score = game["score"]
+            del user_game[uid]
+            if score == 10:
+                text = f"🏆 ТАБРИК! 🥇 ҶОЙИ 1!\n\nТу 10/10 ҳал кардӣ! 🎉\n\n📜 СЕРТИФИКАТИ ҶОЙИ 1 - ту ғолибӣ!"
+            elif score >= 8:
+                text = f"🎉 ОФАРИН! 🥈 ҶОЙИ 2!\n\nТу {score}/10 ҳал кардӣ!\n\n📜 СЕРТИФИКАТИ ҶОЙИ 2!"
+            elif score >= 6:
+                text = f"👏 ХУБ! 🥉 ҶОЙИ 3!\n\nТу {score}/10 ҳал кардӣ!\n\n📜 СЕРТИФИКАТИ ҶОЙИ 3!"
+            else:
+                text = f"😢 Рӯҳафтода нашав!\n\nТу {score}/10 ҳал кардӣ.\n\n💪 Боз кӯшиш кун - ту метавонӣ!"
+            add_points(uid, score)
+            keyboard = [[InlineKeyboardButton("🔄 Боз кӯшиш кун", callback_data="game_hisob")],[InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
+            await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
+            return
+        q = GAME_QUESTIONS[game["q_num"]]
+        game["q_start"] = time.time()
+        keyboard = [[InlineKeyboardButton(str(o), callback_data=f"game_ans_{o}") for o in q["options"][:2]],[InlineKeyboardButton(str(o), callback_data=f"game_ans_{o}") for o in q["options"][2:]]]
+        await query.edit_message_text(f"🧮 ҲИСОБ КУН - Мисоли {game['q_num']+1}/10\n\n{q['q']}\n\n⚠️ ОГОҲӢ: 60 сония вақт дорӣ! ⏰\n✅ Дуруст: {game['score']}", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "rating":
         sorted_users = sorted(users_points.items(), key=lambda x: x[1], reverse=True)
         text = "🏆 РЕЙТИНГ - Беҳтаринҳо!\n\n"
@@ -209,7 +260,6 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("⬅️ Ба Худро бисанҷ", callback_data="check_self")],
         ]
         await query.edit_message_text("📝 ТЕСТ\n\nСинфатро интихоб кун! 👇", reply_markup=InlineKeyboardMarkup(keyboard))
-
     elif data.startswith("test_class_"):
         sinf = data.split("_")[-1]
         keyboard = [
@@ -283,7 +333,6 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         caption="📐 Теоремаи Пифагор!\n\na² + b² = c² 💪",
         reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Ба ҷадвалҳо", callback_data="tables")]])
     )
-         
     elif data == "exercises":
         await query.edit_message_text("✍️ Машқҳои иловагӣ ба наздикӣ илова мешаванд!")
     elif data == "help":
