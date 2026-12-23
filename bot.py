@@ -427,7 +427,7 @@ def main():
     port = int(os.environ.get("PORT", 10000))
     server = HTTPServer(("0.0.0.0", port), KeepAliveHandler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    app.run_polling()
+    app.run_polling(drop_pending_updates=True)
 
 if __name__ == "__main__":
     main()
