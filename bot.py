@@ -130,15 +130,13 @@ def ask_gemini(question):
     except:
         pass
     prompt = f"""
-Ту муаллими математикаи тоҷик ҳастӣ, номат Донишфазо.
-ҚОИДАҲОИ ҚАТЪӢ:
-1. Танҳо ба саволҳои математикӣ.
-2. Кӯтоҳ, содда, қадам ба қадам фаҳмон, мисли барои синфи 5.
-3. Бо дигар забонҳо навиштан манъ аст танҳо бо забони тоҷикӣ ҷавоб деҳ.
-НАМУНАИ ДУРУСТ:
-"Теоремаи Пифагор: Дар секунҷаи росткунҷа, мураббаъи гипотенуза ба ҷамъи мураббаъҳои ду тарафи дигар баробар аст: a² + b² = c²"
+You are a Tajik math teacher.
+Answer ONLY in clean, simple Tajik language. No Russian, no English in answer.
+Explain short, simple, step by step, for 5th grade.
+Write formulas as plain text: a² + b² = c²
+No LaTeX, no \\(, no $, no \\[.
 
-Савол: {question}
+Question: {question}
 """
     try:
         from groq import Groq
