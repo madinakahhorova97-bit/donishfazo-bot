@@ -1,3 +1,4 @@
+import random
 import urllib.parse
 import os
 import json
@@ -27,6 +28,45 @@ GAME_QUESTIONS = [
     {"q": "(8⁰)¹⁰ + 3⁰ · 5² = ?", "options": [25, 26, 27, 24], "ans": 26},
     {"q": "(1⁰ + 2⁰ + 3⁰)⁴ / 3² · 3 = ?", "options": [9, 81, 27, 3], "ans": 27},
     {"q": "(9⁰ + 9⁰)² · 10² / 2² = ?", "options": [50, 200, 100, 400], "ans": 100},
+    {"q": "(5⁰ + 5⁰)⁴ · 2⁰ + 5 = ?", "options": [21, 20, 22, 25], "ans": 21},
+    {"q": "(7⁰ + 7⁰ + 7⁰)² · 5² / 3² = ?", "options": [25, 20, 30, 15], "ans": 25},
+    {"q": "(2⁰ + 2⁰)⁶ / 8² · 10 = ?", "options": [10, 8, 12, 20], "ans": 10},
+    {"q": "(9⁰ + 9⁰ + 9⁰)² · 4² / 6² = ?", "options": [4, 8, 2, 6], "ans": 4},
+    {"q": "(4⁰ + 4⁰ + 4⁰ + 4⁰)² · 2³ / 4² = ?", "options": [8, 4, 16, 2], "ans": 8},
+    {"q": "(3⁰ + 3⁰)⁴ · 5⁰ + 4 = ?", "options": [20, 18, 22, 16], "ans": 20},
+    {"q": "(8⁰ + 8⁰)² · 10² / 5² = ?", "options": [16, 12, 20, 8], "ans": 16},
+    {"q": "(2⁰ + 2⁰ + 2⁰)⁴ · 2² / 9² = ?", "options": [4, 8, 2, 6], "ans": 4},
+    {"q": "(5⁰ + 5⁰ + 5⁰ + 5⁰)² · 3² / 4² = ?", "options": [9, 12, 6, 8], "ans": 9},
+    {"q": "(7⁰ + 7⁰)⁵ / 4² · 2 = ?", "options": [4, 8, 2, 6], "ans": 4},
+    {"q": "(10⁰ + 10⁰ + 10⁰)² · 2³ / 3² = ?", "options": [8, 6, 10, 12], "ans": 8},
+    {"q": "(4⁰ + 4⁰)³ · 6² / 12² = ?", "options": [2, 4, 6, 8], "ans": 2},
+    {"q": "(6⁰ + 6⁰ + 6⁰)³ / 3² · 3 = ?", "options": [9, 6, 12, 3], "ans": 9},
+    {"q": "(2⁰ + 2⁰)³ · 5² / 5² = ?", "options": [8, 6, 10, 4], "ans": 8},
+    {"q": "(9⁰ + 9⁰)⁴ / 2² · 2 = ?", "options": [8, 6, 10, 4], "ans": 8},
+    {"q": "(3⁰ + 3⁰ + 3⁰ + 3⁰)³ / 8² · 4 = ?", "options": [4, 8, 2, 6], "ans": 4},
+    {"q": "(5⁰ + 5⁰)² · 7² / 7² = ?", "options": [4, 8, 2, 6], "ans": 4},
+    {"q": "(8⁰ + 8⁰ + 8⁰)² · 2² / 3² = ?", "options": [4, 8, 2, 6], "ans": 4},
+    {"q": "(4⁰ + 4⁰ + 4⁰)⁴ / 9² · 9 = ?", "options": [9, 6, 12, 3], "ans": 9},
+    {"q": "(6⁰ + 6⁰)² · 10² / 4² = ?", "options": [25, 20, 30, 15], "ans": 25},
+    {"q": "(2⁰ + 2⁰ + 2⁰ + 2⁰)³ · 3² / 8² = ?", "options": [9, 6, 12, 3], "ans": 9},
+    {"q": "(10⁰ + 10⁰)² · 3³ / 2² = ?", "options": [27, 20, 30, 25], "ans": 27},
+    {"q": "(3⁰ + 3⁰)³ · 4² / 8² = ?", "options": [2, 4, 6, 8], "ans": 2},
+    {"q": "(9⁰ + 9⁰ + 9⁰ + 9⁰)² · 2² / 8² = ?", "options": [1, 2, 4, 8], "ans": 1},
+    {"q": "(4⁰ + 4⁰)⁵ / 4² · 3 = ?", "options": [6, 4, 8, 10], "ans": 6},
+    {"q": "7 · 8 - 6 = ?", "options": [50, 52, 48, 54], "ans": 50},
+    {"q": "12 · 3 + 14 = ?", "options": [50, 48, 52, 46], "ans": 50},
+    {"q": "9² - 31 = ?", "options": [50, 48, 52, 49], "ans": 50},
+    {"q": "100 / 4 + 25 = ?", "options": [50, 45, 55, 40], "ans": 50},
+    {"q": "6 · 7 + 8 = ?", "options": [50, 48, 52, 46], "ans": 50},
+    {"q": "15 · 3 - 5 = ?", "options": [40, 38, 42, 45], "ans": 40},
+    {"q": "8 · 8 - 14 = ?", "options": [50, 48, 52, 49], "ans": 50},
+    {"q": "72 / 6 + 18 = ?", "options": [30, 28, 32, 25], "ans": 30},
+    {"q": "5³ - 25 = ?", "options": [100, 95, 105, 90], "ans": 100},
+    {"q": "11 · 4 + 6 = ?", "options": [50, 48, 52, 44], "ans": 50},
+    {"q": "90 - 7 · 5 = ?", "options": [55, 50, 60, 45], "ans": 55},
+    {"q": "3 · 15 + 15 = ?", "options": [60, 55, 65, 50], "ans": 60},
+    {"q": "120 / 3 - 10 = ?", "options": [30, 25, 35, 20], "ans": 30},
+    {"q": "9 · 6 - 4 = ?", "options": [50, 48, 52, 54], "ans": 50},
 ]
 user_game = {}
 
@@ -178,8 +218,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         keyboard = [[InlineKeyboardButton("🧮 ҲИСОБ КУН", callback_data="game_hisob")],[InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
         await query.edit_message_text("🎮 БОЗИҲОИ МАТЕМАТИКӢ\n\nЯк бозиро интихоб кун! 👇", reply_markup=InlineKeyboardMarkup(keyboard))
     elif data == "game_hisob":
-        user_game[uid] = {"score": 0, "q_num": 0}
-        q = GAME_QUESTIONS[0]
+        user_game[uid] = {"score": 0, "q_num": 0, "questions": random.sample(GAME_QUESTIONS, 10)}
+        q = user_game[uid]["questions"][0]
         user_game[uid]["q_start"] = time.time()
         keyboard = [[InlineKeyboardButton(str(o), callback_data=f"game_ans_{o}") for o in q["options"][:2]],[InlineKeyboardButton(str(o), callback_data=f"game_ans_{o}") for o in q["options"][2:]]]
         await query.edit_message_text(f"🧮 ҲИСОБ КУН - Мисоли 1/10\n\n{q['q']}\n\n⚠️ ОГОҲӢ: Ба ҳар як мисол 60 сония вақт дода мешавад! ⏰\nШитоб кун! 💪", reply_markup=InlineKeyboardMarkup(keyboard))
@@ -210,7 +250,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             else:
                 await query.edit_message_text(f"😢 Рӯҳафтода нашав!\n\nТу {score}/10 ҳал кардӣ.\n\n💪 Боз кӯшиш кун - ту метавонӣ!", reply_markup=InlineKeyboardMarkup(keyboard))
             return
-        q = GAME_QUESTIONS[game["q_num"]]
+        q = game["questions"][game["q_num"]]
         game["q_start"] = time.time()
         keyboard = [[InlineKeyboardButton(str(o), callback_data=f"game_ans_{o}") for o in q["options"][:2]],[InlineKeyboardButton(str(o), callback_data=f"game_ans_{o}") for o in q["options"][2:]]]
         await query.edit_message_text(f"🧮 ҲИСОБ КУН - Мисоли {game['q_num']+1}/10\n\n{q['q']}\n\n⚠️ ОГОҲӢ: 60 сония вақт дорӣ! ⏰\n✅ Дуруст: {game['score']}", reply_markup=InlineKeyboardMarkup(keyboard))
