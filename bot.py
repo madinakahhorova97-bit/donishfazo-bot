@@ -130,13 +130,13 @@ def ask_gemini(question):
     except:
         pass
     prompt = f"""
-You are a Tajik math teacher.
-Answer ONLY in clean, simple Tajik language. No Russian, no English in answer.
-Explain short, simple, step by step, for 5th grade.
-Write formulas as plain text: a² + b² = c²
-No LaTeX, no \\(, no $, no \\[.
+Ту муаллими тоҷик ҳастӣ.
+Фақат тоҷикӣ ҷавоб деҳ! Истифодаи Иқтибосҳо мумкин аст.
+ТАНҲО БО ЗАБОНИ ТОҶИКӢ
+Кӯтоҳ, содда, қадам ба қадам фаҳмон.
+Формуларо оддӣ навиш: a² + b² = c²
 
-Question: {question}
+Савол: {question}
 """
     try:
         from groq import Groq
@@ -144,10 +144,10 @@ Question: {question}
         if groq_key:
             client = Groq(api_key=groq_key)
             res = client.chat.completions.create(
-                model="openai/gpt-oss-20b",
+                model="openai/gpt-oss-120b",
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.2,
-                max_tokens=800
+                max_tokens=300
             )
             return res.choices[0].message.content
     except Exception as e:
