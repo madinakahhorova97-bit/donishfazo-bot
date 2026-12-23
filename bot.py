@@ -199,17 +199,16 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if game["q_num"] >= 10:
             score = game["score"]
             del user_game[uid]
-            if score == 10:
-                text = f"🏆 ТАБРИК! 🥇 ҶОЙИ 1!\n\nТу 10/10 ҳал кардӣ! 🎉\n\n📜 СЕРТИФИКАТИ ҶОЙИ 1 - ту ғолибӣ!"
-            elif score >= 8:
-                text = f"🎉 ОФАРИН! 🥈 ҶОЙИ 2!\n\nТу {score}/10 ҳал кардӣ!\n\n📜 СЕРТИФИКАТИ ҶОЙИ 2!"
-            elif score >= 6:
-                text = f"👏 ХУБ! 🥉 ҶОЙИ 3!\n\nТу {score}/10 ҳал кардӣ!\n\n📜 СЕРТИФИКАТИ ҶОЙИ 3!"
-            else:
-                text = f"😢 Рӯҳафтода нашав!\n\nТу {score}/10 ҳал кардӣ.\n\n💪 Боз кӯшиш кун - ту метавонӣ!"
             add_points(uid, score)
             keyboard = [[InlineKeyboardButton("🔄 Боз кӯшиш кун", callback_data="game_hisob")],[InlineKeyboardButton("⬅️ Ба меню", callback_data="back_menu")]]
-            await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
+            if score == 10:
+                await query.message.reply_photo(photo=open("cert1.jpg", "rb"), caption="🥇 Офарин! Ту Ҷойи 1-ро гирифтӣ! 🎉", reply_markup=InlineKeyboardMarkup(keyboard))
+            elif score >= 8:
+                await query.message.reply_photo(photo=open("cert2.jpg", "rb"), caption=f"🥈 Беҳтарин! Ту Ҷойи 2-ро гирифтӣ! {score}/10", reply_markup=InlineKeyboardMarkup(keyboard))
+            elif score >= 6:
+                await query.message.reply_photo(photo=open("cert3.jpg", "rb"), caption=f"🥉 Хеле хуб! Ту Ҷойи 3-ро гирифтӣ! {score}/10", reply_markup=InlineKeyboardMarkup(keyboard))
+            else:
+                await query.edit_message_text(f"😢 Рӯҳафтода нашав!\n\nТу {score}/10 ҳал кардӣ.\n\n💪 Боз кӯшиш кун - ту метавонӣ!", reply_markup=InlineKeyboardMarkup(keyboard))
             return
         q = GAME_QUESTIONS[game["q_num"]]
         game["q_start"] = time.time()
@@ -378,16 +377,4 @@ def main():
     load_users()
     token = os.environ.get("BOT_TOKEN")
     app = Application.builder().token(token).build()
-    app.add_handler(CommandHandler("start", start))
-    app.add_handler(CommandHandler("stats", stats))
-    app.add_handler(CommandHandler("hisob", hisob))
-    app.add_handler(CommandHandler("count", hisob))
-    app.add_handler(CallbackQueryHandler(button_handler))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
-    port = int(os.environ.get("PORT", 10000))
-    server = HTTPServer(("0.0.0.0", port), KeepAliveHandler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    app.run_polling()
-
-if __name__ == "__main__":
-    main()
+    app.add_handler
