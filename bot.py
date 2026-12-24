@@ -145,7 +145,10 @@ def ask_gemini(question):
             client = Groq(api_key=groq_key)
             res = client.chat.completions.create(
                 model="openai/gpt-oss-120b",
-                messages=[{"role": "user", "content": prompt}],
+                messages=[
+    {"role": "system", "content": "Ту муаллими тоҷик ҳастӣ. Фақат бо забони тоҷикӣ ҷавоб деҳ. Бо ҳарфҳои тоҷикӣ навиш: ғ, қ, ҳ, ҷ, ӯ, ӣ. Калимаҳои русиро истифода накун. Кӯтоҳ ва содда фаҳмон. Формуларо оддӣ навиш: a² + b² = c². Латекс навиш накун."},
+    {"role": "user", "content": question}
+                ]
                 temperature=0.2,
                 max_tokens=300
             )
