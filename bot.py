@@ -129,43 +129,23 @@ def ask_gemini(question):
             return f"{question} = {result} ✅\n\nМан инро худам ҳисоб кардам! 🧮"
     except:
         pass
-    prompt = f"""
-Ту муаллими тоҷик ҳастӣ.
-Фақат тоҷикӣ ҷавоб деҳ! Истифодаи Иқтибосҳо мумкин аст.
-ТАНҲО БО ЗАБОНИ ТОҶИКӢ
-Кӯтоҳ, содда, қадам ба қадам фаҳмон.
-Формуларо оддӣ навиш: a² + b² = c²
-
-Савол: {question}
-"""
     try:
-        from groq import Groq
-        groq_key = os.environ.get("GROQ_API_KEY")
-        if groq_key:
-            client = Groq(api_key=groq_key)
-            res = client.chat.completions.create(
-                model="openai/gpt-oss-120b",
-                messages=[
-    {"role": "system", "content": "Ту муаллими тоҷик ҳастӣ. Фақат бо забони тоҷикӣ ҷавоб деҳ. Бо ҳарфҳои тоҷикӣ навиш: ғ, қ, ҳ, ҷ, ӯ, ӣ. Калимаҳои русиро истифода накун. Кӯтоҳ ва содда фаҳмон. Формуларо оддӣ навиш: a² + b² = c². Латекс навиш накун."},
-    {"role": "user", "content": question}
-                ],
-                temperature=0.2,
-                max_tokens=300
-            )
-            return res.choices[0].message.content
-    except Exception as e:
-        print(f"Groq хато: {e}")
-    try:
-        import google.generativeai as genai
-        gemini_key = os.environ.get("GEMINI_API_KEY")
-        if not gemini_key:
+        from openai import OpenAI
+        openai_key = os.environ.get("OPENAI_API_KEY")
+        if not openai_key:
             return "ERROR_NO_KEY"
-        genai.configure(api_key=gemini_key)
-        model = genai.GenerativeModel("gemini-2.0-flash")
-        resp = model.generate_content(prompt)
-        return resp.text
+        client = OpenAI(api_key=openai_key)
+        resp = client.chat.completions.create(
+            model="gpt-5",
+            messages=[
+                {"role": "system", "content": "Ту муаллими тоҷик ҳастӣ. Фақат бо забони тоҷикӣ ҷавоб деҳ. Бо ҳарфҳои тоҷикӣ навиш: ғ, қ, ҳ, ҷ, ӯ, ӣ. Калимаҳои русиро истифода накун. Кӯтоҳ ва содда фаҳмон. Формуларо оддӣ навиш: a² + b² = c². Ситорача ** навиш накун."},
+                {"role": "user", "content": question}
+            ],
+            max_tokens=400
+        )
+        return resp.choices[0].message.content
     except Exception as e:
-        print(f"Gemini хато: {e}")
+        print(f"OpenAI хато: {e}")
         return "ERROR_AI"
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
