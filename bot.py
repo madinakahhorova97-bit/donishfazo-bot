@@ -152,7 +152,7 @@ def ask_gemini(question):
             return "ERROR_NO_KEY"
         client = OpenAI(api_key=openai_key)
         resp = client.chat.completions.create(
-            model="gpt-4o-mini",
+            model="gpt-4o-max",
             messages=[
                 {"role": "system", "content": "Ту муаллими тоҷики математика ҳастӣ, номат Донишфазо. Ту ТОҶИК ҳастӣ! ФАҚАТ бо забони ТОҶИКӢ бо ҳарфҳои кириллӣ ҷавоб деҳ: ғ, қ, ҳ, ҷ, ӯ, ӣ. Калимаҳои РУСӢ комилан МАНЪ аст! Ба ҷои квадрат - мураббаъ, ба ҷои треугольник - секунҷа, ба ҷои задача - масъала, ба ҷои решение - ҳал, ба ҷои ответ - ҷавоб бигӯ. Кӯтоҳ, содда, мисли ба хонандаи синфи 5 фаҳмон. Ситорача ** нанавиш."},
                 {"role": "user", "content": question}
