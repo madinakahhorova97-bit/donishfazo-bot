@@ -86,22 +86,32 @@ FORMULAS = {
 
 def load_users():
     global users, users_names, users_points, users_last_daily
-    if os.path.exists(USERS_FILE):
-        try:
-            with open(USERS_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                for u in data:
-                    users.add(u["id"])
-                    users_names[u["id"]] = u["name"]
-                    users_points[u["id"]] = u.get("points", 0)
-                    users_last_daily[u["id"]] = u.get("last_daily", "")
-        except:
-            pass
+    try:
+        bin_id = os.environ.get("JSONBIN_ID")
+        key = os.environ.get("JSONBIN_KEY")
+        if not bin_id: return
+        req = urllib.request.Request(f"https://api.jsonbin.io/v3/b/{bin_id}/latest", headers={"X-Master-Key": key})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            data = json.load(r)["record"]
+            if isinstance(data, dict): data = data.get("users", [])
+            for u in data:
+                users.add(u["id"])
+                users_names[u["id"]] = u["name"]
+                users_points[u["id"]] = u.get("points", 0)
+                users_last_daily[u["id"]] = u.get("last_daily", "")
+    except Exception as e:
+        print(f"load хато: {e}")
 
 def save_users():
-    data = [{"id": uid, "name": users_names.get(uid, ""), "points": users_points.get(uid, 0), "last_daily": users_last_daily.get(uid, "")} for uid in users]
-    with open(USERS_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    try:
+        bin_id = os.environ.get("JSONBIN_ID")
+        key = os.environ.get("JSONBIN_KEY")
+        if not bin_id: return
+        data = [{"id": uid, "name": users_names.get(uid, ""), "points": users_points.get(uid, 0), "last_daily": users_last_daily.get(uid, "")} for uid in users]
+        req = urllib.request.Request(f"https://api.jsonbin.io/v3/b/{bin_id}", data=json.dumps(data).encode(), headers={"Content-Type": "application/json", "X-Master-Key": key}, method="PUT")
+        urllib.request.urlopen(req, timeout=5)
+    except Exception as e:
+        print(f"save хато: {e}")
 
 def add_points(uid, points):
     users_points[uid] = users_points.get(uid, 0) + points
