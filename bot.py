@@ -10,7 +10,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, MessageHandler, filters, ContextTypes
 
-USERS_FILE = "users.json"
+import os
+USERS_FILE = "/data/users.json" if os.path.exists("/data") else "users.json"
 users = set()
 users_names = {}
 users_points = {}
