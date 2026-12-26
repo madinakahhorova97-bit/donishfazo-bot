@@ -131,6 +131,11 @@ def main_menu():
         [InlineKeyboardButton("❓ Саволҳои иловагӣ (AI)", callback_data="ai_info")],
         [InlineKeyboardButton("🎮 БОЗИҲОИ МАТЕМАТИКӢ", callback_data="math_games")],
     ]
+def to_tajik(text):
+    lugat = {"квадрат": "мураббаъ", "треугольник": "секунҷа", "задача": "масъала", "решение": "ҳал", "ответ": "ҷавоб", "площадь": "масоҳат", "давайте": "биёед", "значит": "яъне", "например": "масалан"}
+    for rus, taj in lugat.items():
+        text = text.replace(rus, taj)
+    return text
 
 def ask_gemini(question):
     try:
@@ -147,14 +152,14 @@ def ask_gemini(question):
             return "ERROR_NO_KEY"
         client = OpenAI(api_key=openai_key)
         resp = client.chat.completions.create(
-            model="gpt-5",
+            model="gpt-4o-mini",
             messages=[
-                {"role": "system", "content": "Ту муаллими тоҷик ҳастӣ. Фақат бо забони тоҷикӣ ҷавоб деҳ. Бо ҳарфҳои тоҷикӣ навиш: ғ, қ, ҳ, ҷ, ӯ, ӣ. Калимаҳои русиро истифода накун. Кӯтоҳ ва содда фаҳмон. Формуларо оддӣ навиш: a² + b² = c². Ситорача ** навиш накун."},
+                {"role": "system", "content": "Ту муаллими тоҷики математика ҳастӣ, номат Донишфазо. Ту ТОҶИК ҳастӣ! ФАҚАТ бо забони ТОҶИКӢ бо ҳарфҳои кириллӣ ҷавоб деҳ: ғ, қ, ҳ, ҷ, ӯ, ӣ. Калимаҳои РУСӢ комилан МАНЪ аст! Ба ҷои квадрат - мураббаъ, ба ҷои треугольник - секунҷа, ба ҷои задача - масъала, ба ҷои решение - ҳал, ба ҷои ответ - ҷавоб бигӯ. Кӯтоҳ, содда, мисли ба хонандаи синфи 5 фаҳмон. Ситорача ** нанавиш."},
                 {"role": "user", "content": question}
             ],
             max_tokens=400
         )
-        return resp.choices[0].message.content
+        return to_tajik(resp.choices[0].message.content)
     except Exception as e:
         print(f"OpenAI хато: {e}")
         return "ERROR_AI"
